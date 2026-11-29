@@ -3,30 +3,28 @@ html.phone-layout .view-game {
   --phone-left:max(8px,env(safe-area-inset-left));
   --phone-right:max(8px,env(safe-area-inset-right));
   --phone-bottom:max(8px,env(safe-area-inset-bottom));
-  --phone-rail:clamp(140px,22vw,184px);
-  --phone-board:calc(100vw - var(--phone-rail) - var(--phone-left) - var(--phone-right) - 16px);
+  --phone-board:calc(100vw - var(--phone-left) - var(--phone-right));
+  --phone-table-top:96px;
+  --phone-table-height:calc(100dvh - var(--phone-table-top) - var(--phone-bottom) - 62px);
+  --phone-seat:clamp(112px,20vw,152px);
 }
+html.phone-layout .view-game:has(.seats-3) { --phone-table-top:64px; }
 html.phone-layout .view-game .game.table-game { --avatar-size:32px;position:fixed;inset:0; }
 html.phone-layout .view-game #scene {
-  position:fixed;left:var(--phone-left);top:100px;width:var(--phone-board);
-  height:calc(100dvh - 166px - var(--phone-bottom) + 8px);min-height:0;
+  position:fixed;left:var(--phone-left);top:var(--phone-table-top);width:var(--phone-board);
+  height:var(--phone-table-height);min-height:0;
 }
 html.phone-layout .view-game .table-toolbar { position:fixed;top:8px;right:var(--phone-right); }
 html.phone-layout .table-round { left:calc(var(--phone-left) + 4px);top:16px;font-size:10px;width:76px; }
 html.phone-layout .turn-clock { max-width:72px;margin-top:8px; }
 html.phone-layout [data-time-caption] { display:none; }
-html.phone-layout .table-game .table-seats {
-  inset:auto;top:8px;left:calc(var(--phone-left) + 90px);
-  width:calc(var(--phone-board) - 90px);height:88px;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;
-}
-html.phone-layout .table-game.seats-4 .table-seats { grid-template-columns:repeat(3,minmax(0,1fr)); }
-html.phone-layout .table-seat:not(.is-you) {
-  position:relative;inset:auto;transform:none;min-width:0;width:100%;max-width:162px;justify-self:center;
-}
-html.phone-layout .table-seat.seat-west,html.phone-layout .table-seat.seat-north-west { order:1; }
-html.phone-layout .table-seat.seat-north,html.phone-layout .table-seat.seat-north-east { order:2; }
-html.phone-layout .table-seat.seat-east { order:3; }
+html.phone-layout .table-game .table-seats { display:block;inset:0; }
+html.phone-layout .table-seat:not(.is-you) { position:absolute;min-width:0;width:var(--phone-seat); }
+html.phone-layout .table-seat.seat-west,
+html.phone-layout .table-seat.seat-north-west { left:var(--phone-left);right:auto;top:42%;transform:translateY(-50%); }
+html.phone-layout .table-seat.seat-east,
+html.phone-layout .table-seat.seat-north-east { right:var(--phone-right);left:auto;top:42%;transform:translateY(-50%); }
+html.phone-layout .table-seat.seat-north { left:50%;right:auto;top:8px;transform:translateX(-50%); }
 html.phone-layout .table-seat:not(.is-you) .seat-profile { gap:6px;min-height:34px;height:34px; }
 html.phone-layout .table-seat:not(.is-you) .seat-name { flex:1;min-width:0;gap:1px; }
 html.phone-layout .table-seat:not(.is-you) .seat-name>b { max-width:100%;font-size:11px;line-height:1.15; }
@@ -44,54 +42,39 @@ html.phone-layout .table-seat:not(.is-you) .held-card-dice .mini-die { width:100
 html.phone-layout .table-seat:not(.is-you) .held-card-dice.three-columns .mini-die { font-size:6px; }
 html.phone-layout .table-seat:not(.is-you) .seat-profile:before { inset:-4px; }
 
-/* The existing player node becomes the private rail, preserving card flights,
-   stickers, the bid paper and inventory inspection without a duplicate avatar. */
+/* The same seat anchors animations and reactions; the private hand opens in a dialog. */
 html.phone-layout .table-seat.is-you {
-  position:fixed;inset:56px var(--phone-right) var(--phone-bottom) auto;
-  width:var(--phone-rail);transform:none;display:flex;flex-direction:column;gap:0;
-  padding:9px;border:1px solid #b5ce8d33;border-radius:16px;
+  position:fixed;inset:8px calc(var(--phone-right) + 44px) auto auto;
+  width:clamp(140px,24vw,184px);transform:none;padding:0;
+  border:1px solid #b5ce8d33;border-radius:13px;
   background:linear-gradient(150deg,#294331ee,#182f26f5);box-shadow:0 8px 24px #0a170e44;
 }
-html.phone-layout .table-seat.is-you .seat-profile { flex-shrink:0;gap:8px;min-height:38px; }
-html.phone-layout .table-seat.is-you .seat-avatar { width:36px;height:36px; }
+html.phone-layout .phone-self-profile { width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer; }
+html.phone-layout .table-seat.is-you .seat-profile { gap:8px;min-height:48px;padding:7px; }
+html.phone-layout .table-seat.is-you .seat-avatar { width:32px;height:32px; }
 html.phone-layout .table-seat.is-you .seat-name { flex:1;min-width:0;gap:2px; }
 html.phone-layout .table-seat.is-you .seat-name>b { max-width:100%;font-size:12px; }
 html.phone-layout .table-seat.is-you .private-score { font-size:11px; }
-html.phone-layout .table-seat.is-you .seat-turn,html.phone-layout .table-seat.is-you .seat-status { display:none; }
+html.phone-layout .table-seat.is-you .profile-expand { width:13px;height:13px;flex-shrink:0;opacity:.65; }
 html.phone-layout .table-seat.is-you .seat-profile:before { inset:-5px;border-radius:12px; }
-html.phone-layout .table-seat.is-you .seat-collection {
-  flex:1 1 auto;flex-direction:column;align-items:stretch;
-  width:100%;min-height:0;max-height:none;margin-top:10px;padding:6px;gap:9px;
-  visibility:visible;pointer-events:auto;overflow:auto;overscroll-behavior:contain;
-}
-html.phone-layout .table-seat.is-you .seat-collection:has(.collection-empty) { visibility:visible;pointer-events:auto; }
-html.phone-layout .table-seat.is-you .collection-empty { font-size:10px;line-height:1.5; }
-html.phone-layout .table-seat.is-you .seat-dice { flex:0 0 auto;min-width:0;gap:4px; }
-html.phone-layout .table-seat.is-you .mini-die { width:20px;height:21px;font-size:11px; }
-html.phone-layout .table-seat.is-you .seat-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
-html.phone-layout .table-seat.is-you .held-card { width:100%;max-width:57px;justify-self:center; }
-html.phone-layout .table-seat.is-you .held-card-dice { gap:2px; }
-html.phone-layout .table-seat.is-you .held-card-dice .mini-die { width:100%;height:auto;font-size:12px; }
-html.phone-layout .table-seat.is-you .held-card-dice.three-columns .mini-die { font-size:9px; }
-html.phone-layout .table-seat.is-you .bid-paper {
-  position:relative;inset:auto;flex:0 0 38px;align-self:flex-end;width:28px;height:38px;margin-top:9px;
-}
-html.phone-layout .table-seat.is-you .seat-slam {
-  position:relative;inset:auto;flex-shrink:0;align-self:flex-end;width:30px;height:30px;margin-top:8px;
-}
+html.phone-layout .table-seat.is-you>.seat-collection,
+html.phone-layout .table-seat.is-you>.bid-paper,
+html.phone-layout .table-seat.is-you>.seat-slam { display:none; }
+html.phone-layout .phone-inventory-actions { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px; }
+html.phone-layout .phone-inventory-actions .inventory-bid { color:#dce8bf;font-size:13px; }
+html.phone-layout .phone-inventory-actions .seat-slam { position:static;width:38px;height:38px; }
 html.phone-layout .table-game .card-dock {
   left:calc(var(--phone-left) + var(--phone-board)/2 + 42px);
-  top:calc(100px + (100dvh - 166px - var(--phone-bottom) + 8px)/2 - 30px);width:44px;
+  top:calc(var(--phone-table-top) + var(--phone-table-height)/2 - 30px);width:44px;
 }
 html.phone-layout .table-game .active-card-image { width:44px; }
 html.phone-layout .table-game .next-card-image { width:25px; }
 html.phone-layout .table-game .table-wordmark {
   left:calc(var(--phone-left) + var(--phone-board)/2);
-  top:calc(100px + (100dvh - 166px)/2);font-size:26px;
+  top:calc(var(--phone-table-top) + var(--phone-table-height)/2);font-size:26px;
 }
 html.phone-layout .table-game .action-panel {
-  top:auto;bottom:var(--phone-bottom);left:calc(var(--phone-left) + var(--phone-board)/2);
-  width:calc(var(--phone-board) - 12px);min-height:46px;padding:6px 12px;
+  top:auto;bottom:var(--phone-bottom);left:50%;width:min(510px,calc(var(--phone-board) - 12px));min-height:46px;padding:6px 12px;
 }
 html.phone-layout .table-game .action-title { min-width:0; }
 html.phone-layout .table-game .active-turn-label { max-width:100%; }
