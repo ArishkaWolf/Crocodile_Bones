@@ -11,6 +11,8 @@ import './desktop.css';
 import './table.css';
 import './results.css';
 import './session.css';
+import './phone.css';
+import {bindPhoneLayout} from './phone-layout.js';
 import {timeRemaining,turnLabel} from './session-ui.js';
 import { ResultsSequence } from './results.js';
 import { resultsView } from './results-view.js';
@@ -20,6 +22,7 @@ import { RoomConnection, normalizeCode } from './connection.js';
 import { score, cardLabel, validClaim, totalRounds, COLORS } from './engine.js';
 
 const app = document.querySelector('#app');
+bindPhoneLayout();
 const modalRoot = document.querySelector('#modal-root');
 const sceneEl = document.querySelector('#scene');
 const asset = path => `${import.meta.env.BASE_URL}assets/${path}`;

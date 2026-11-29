@@ -83,7 +83,8 @@ export class TableScene {
     const ratio = width / height;
     this.desktop = innerWidth >= 1000 && innerHeight >= 620;
     const phone = innerHeight <= 450 && innerWidth > innerHeight;
-    const baseDistance = this.hero ? 19.6 : phone ? 18.2 : 19.5;
+    const phoneRail = !this.hero && document.documentElement.classList.contains('phone-layout');
+    const baseDistance = this.hero ? 19.6 : phoneRail ? 16.2 : phone ? 18.2 : 19.5;
     const distance = ratio < 1.45 ? baseDistance / ratio * 1.45 : baseDistance;
     this.camera.position.set(0, distance * (this.hero ? .76 : .92), distance * (this.hero ? .65 : .39));
     this.camera.lookAt(0, 0, 0); this.camera.updateProjectionMatrix();
