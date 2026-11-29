@@ -85,6 +85,6 @@
 
 **Арина Волкова**
 
-- Телеграм: [@arinanekrutaya]([https://t.me/vcroc](https://vk.ru/away.php?to=https%3A%2F%2Ft.me%2Farinanekrutaya&utf=1)
-- ВК: [@arinanekrutaya](https://vk.com/vcroc](https://vk.ru/arinanekrutaya)
-- Почта: [wolf.arishka@gmail.com]
+- Телеграм: [@arinanekrutaya](https://t.me/arinanekrutaya)
+- ВК: [@arinanekrutaya](https://vk.ru/arinanekrutaya)
+- Почта: wolf.arishka@gmail.com
