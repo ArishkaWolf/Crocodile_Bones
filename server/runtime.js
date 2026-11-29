@@ -2,7 +2,7 @@ import { reduceGame, publicView, randomInt, AVATAR_COUNT } from '../src/engine.j
 import { botAction } from './bots.js';
 import { applySignal } from './social.js';
 
-export const TIMING=Object.freeze({online:15000,disconnect:25000,roll:25000,bidding:45000,collect:35000,claim:35000,roundEnd:10000,think:1200,selection:750});
+export const TIMING=Object.freeze({online:15000,disconnect:25000,roll:120000,bidding:120000,collect:120000,claim:120000,roundEnd:120000,think:1200,selection:750});
 export const phaseKey=s=>`${s.phase}:${s.round}:${s.rollId}:${s.turn}:${s.pending?.playerId||''}:${s.pending?.cardId||''}`;
 const runtime=data=>data.runtime||=( {key:null,startedAt:0,opensAt:0,deadline:null,afk:[],controllers:{},automatic:null} );
 export function actors(s){
@@ -38,6 +38,7 @@ export function syncRuntime(data,now=Date.now()){
   }
   const key=phaseKey(s);
   if(rt.key!==key){rt.key=key;rt.startedAt=now;rt.opensAt=now;rt.deadline=TIMING[s.phase]?now+TIMING[s.phase]:null;rt.automatic=null;changed=true;}
+  else if(rt.deadline!=null&&rt.deadline-rt.opensAt!==TIMING[s.phase]){rt.deadline=rt.opensAt+TIMING[s.phase];changed=true;}
   return changed;
 }
 export function applyGameAction(data,id,action,now=Date.now(),rng=randomInt){

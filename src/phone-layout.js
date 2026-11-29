@@ -7,9 +7,13 @@ export function isPhoneViewport({width,height,userAgent='',mobile,coarse=false})
 
 export function bindPhoneLayout(win=window) {
   const pointer=win.matchMedia('(pointer: coarse)');
-  const update=()=>win.document.documentElement.classList.toggle('phone-layout',isPhoneViewport({
-    width:win.innerWidth,height:win.innerHeight,userAgent:win.navigator.userAgent,
-    mobile:win.navigator.userAgentData?.mobile,coarse:pointer.matches||win.navigator.maxTouchPoints>0,
-  }));
+  const update=()=>{
+    const root=win.document.documentElement;
+    const next=isPhoneViewport({width:win.innerWidth,height:win.innerHeight,userAgent:win.navigator.userAgent,
+      mobile:win.navigator.userAgentData?.mobile,coarse:pointer.matches||win.navigator.maxTouchPoints>0});
+    const changed=root.classList.contains('phone-layout')!==next;
+    root.classList.toggle('phone-layout',next);
+    if(changed)win.document.dispatchEvent?.(new Event('phone-layout-change'));
+  };
   update();win.addEventListener('resize',update);pointer.addEventListener?.('change',update);
 }

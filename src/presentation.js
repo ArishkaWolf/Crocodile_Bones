@@ -21,6 +21,11 @@ export class TablePresentation {
     window.addEventListener('resize', () => { if (this.picker) this.positionPicker(); this.positionReactions(); });
   }
   avatar(id) { return document.querySelector(`[data-player="${CSS.escape(id)}"] .reaction-anchor`); }
+  collectionTarget(node) {
+    const avatar=document.documentElement.classList.contains('phone-layout')
+      ? node.closest('.table-seat.is-you')?.querySelector('.phone-self-profile .seat-avatar') : null;
+    return avatar||node;
+  }
   canSlam() {
     const s = this.getState(), id = this.getMyId();
     return s?.log.some(ev => ev.round === s.round && ev.type === 'skip' && ev.playerId === id) && !s.social?.slammed?.includes(id);
@@ -147,14 +152,14 @@ export class TablePresentation {
         dice.forEach((d,i)=>{
           const slot=clone.querySelector(`[data-owned-die="${d.id}"]`), from=target.querySelector(`[data-owned-die="${d.id}"]`);
           if (!slot) return;
-          const r=(from||target).getBoundingClientRect(), size=36, dest=slot.getBoundingClientRect();
+          const r=this.collectionTarget(from||target).getBoundingClientRect(), size=36, dest=slot.getBoundingClientRect();
           this.fly(flyingDie(d),{x:r.left+r.width/2,y:r.top+r.height/2,size},clone,i*110,slot,{duration:650,endScale:dest.width/size,award:true});
         });
       },1000);
       this.later(()=>this.onAward?.(),1650+Math.max(0,dice.length-1)*110);
       this.later(()=>{
         if (!owned.isConnected) {hero.remove();spot.remove();return;}
-        const dest=owned.getBoundingClientRect(), tx=dest.left+dest.width/2,ty=dest.top+dest.height/2;
+        const visibleTarget=this.collectionTarget(owned),dest=visibleTarget.getBoundingClientRect(), tx=dest.left+dest.width/2,ty=dest.top+dest.height/2;
         caption.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
         spot.animate([{opacity:1},{opacity:0}],{duration:650,fill:'forwards'});
         hero.getAnimations().forEach(a=>a.cancel());
@@ -163,7 +168,7 @@ export class TablePresentation {
           {transform:`translate(${(tx-x)*.55}px,${(ty-y)*.55-35}px) scale(.8) rotate(-8deg)`,opacity:1,offset:.5},
           {transform:`translate(${tx-x}px,${ty-y}px) scale(${dest.width/width}) rotate(0deg)`,opacity:.8},
         ],{duration:800,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-        leave.finished.then(()=>{hero.remove();spot.remove();owned.classList.remove('arriving');target.classList.remove('collection-arrived');void target.offsetWidth;target.classList.add('collection-arrived');}).catch(()=>{hero.remove();spot.remove();});
+        leave.finished.then(()=>{hero.remove();spot.remove();owned.classList.remove('arriving');visibleTarget.classList.remove('collection-arrived');void visibleTarget.offsetWidth;visibleTarget.classList.add('collection-arrived');}).catch(()=>{hero.remove();spot.remove();});
       },awardTime(ev)-800);
     },delay);
   }
@@ -172,7 +177,7 @@ export class TablePresentation {
     return events.reduce((n,ev)=>n+(ev.type === 'take' ? takeTime(ev) : awardTime(ev)),0);
   }
   fly(node, source, target, delay, owned, options={}) {
-    const dest = (owned || target).getBoundingClientRect(), end = { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 };
+    const visibleTarget=this.collectionTarget(owned||target), dest = visibleTarget.getBoundingClientRect(), end = { x: dest.left + dest.width / 2, y: dest.top + dest.height / 2 };
     source ||= { x: innerWidth / 2, y: innerHeight * .45, size: 50 };
     node.style.width = `${source.size || 50}px`; if (node.classList.contains('flying-die')) node.style.height = `${source.size || 50}px`;
     node.style.setProperty('--cube-half', `${(source.size || 50) / 2}px`);
@@ -184,7 +189,7 @@ export class TablePresentation {
       { transform: `translate(${end.x}px,${end.y}px) translate(-50%,-50%) scale(${options.endScale ?? .35}) rotate(0deg)`, opacity: .15 },
     ], { duration: reduce ? 80 : options.duration || 850, delay: reduce ? 0 : delay, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'both' });
     animation.finished.then(() => {
-      node.remove(); owned?.classList.remove('arriving'); target.classList.remove('collection-arrived'); void target.offsetWidth; target.classList.add('collection-arrived');
+      node.remove(); owned?.classList.remove('arriving'); visibleTarget.classList.remove('collection-arrived'); void visibleTarget.offsetWidth; visibleTarget.classList.add('collection-arrived');
       if (!reduce && !options.award) {
         const burst = document.createElement('div'); burst.className = 'arrival-sparks'; burst.style.left = `${end.x}px`; burst.style.top = `${end.y}px`;
         burst.innerHTML = Array.from({length:7},(_,i)=>`<i style="--a:${i*51}deg;--distance:${25+i%3*10}px"></i>`).join('');

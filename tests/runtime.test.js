@@ -91,7 +91,22 @@ test('server bots finish complete three- and four-player games after everyone di
 test('mobile labels include the actor; countdown uses elapsed monotonic time and includes animation grace',()=>{
   const data=room(),s=data.state;assert.equal(turnLabel(s),'Бросает Арина');
   s.phase='collect';s.order=['host'];assert.equal(turnLabel(s),'Ходит Арина');
-  const clock={receivedAt:100,serverNow:2000,startedAt:5500,opensAt:5500,deadline:50500};
-  assert.deepEqual(timeRemaining(clock,100),{seconds:45,waiting:true,progress:1});
-  assert.equal(timeRemaining(clock,14600).seconds,34);assert.equal(timeRemaining(clock,100000).seconds,0);
+  const clock={receivedAt:100,serverNow:2000,startedAt:5500,opensAt:5500,deadline:125500};
+  assert.deepEqual(timeRemaining(clock,100),{seconds:120,waiting:true,progress:1});
+  assert.equal(timeRemaining(clock,14600).seconds,109);assert.equal(timeRemaining(clock,200000).seconds,0);
+});
+
+test('every human decision has two minutes; existing timers migrate without restarting on a heartbeat',()=>{
+  const data=room();
+  for(const phase of ['roll','bidding','collect','claim','roundEnd']){
+    data.state.phase=phase;syncRuntime(data,START);
+    const opensAt=data.runtime.opensAt;
+    assert.equal(data.runtime.deadline-opensAt,120000,phase);
+    data.runtime.deadline=opensAt+10000;
+    assert.equal(syncRuntime(data,START+5000),true);
+    assert.equal(data.runtime.deadline,opensAt+120000);
+    syncRuntime(data,START+6000);
+    assert.equal(data.runtime.opensAt,opensAt);
+    assert.equal(data.runtime.deadline,opensAt+120000);
+  }
 });
