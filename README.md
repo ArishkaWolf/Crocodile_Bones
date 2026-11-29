@@ -73,10 +73,18 @@
 
 Побеждает игрок с наибольшим результатом. При равенстве максимальных очков победа общая. После итогов создатель комнаты может начать новую партию с той же компанией.
 
-## Автор
+## Автор настольной игры
 
 **Вячеслав Крокодил**
 
 - Телеграм: [@vcroc](https://t.me/vcroc)
 - ВК: [@vcroc](https://vk.com/vcroc)
 - Почта: [vsv.crocodile@gmail.com](mailto:vsv.crocodile@gmail.com)
+
+## Автор браузерной версии
+
+**Арина Волкова**
+
+- Телеграм: [@arinanekrutaya]([https://t.me/vcroc](https://vk.ru/away.php?to=https%3A%2F%2Ft.me%2Farinanekrutaya&utf=1))
+- ВК: [@arinanekrutaya]([https://vk.com/vcroc](https://vk.ru/arinanekrutaya))
+- Почта: [wolf.arishka@gmail.com]
